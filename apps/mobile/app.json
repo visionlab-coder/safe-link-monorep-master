@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "safe-link-app",
+    "slug": "safe-link-app",
+    "version": "1.0.0",
+    "orientation": "default",
+    "userInterfaceStyle": "automatic",
+    "assetBundlePatterns": [
+      "**/*"
+    ]
+  }
+}
