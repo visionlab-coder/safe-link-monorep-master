@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { 
   Building2, Users, LayoutDashboard, LogOut, 
   Settings, Bell, Search 
-} from 'lucide-react';
+} from './icons';
 import HQDashboard from './components/HQDashboard';
 import SiteDashboard from './components/SiteDashboard';
 
