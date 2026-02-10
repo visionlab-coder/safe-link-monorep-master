@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createTBMNotice, type TBMNotice, createEmergencyAlert } from '../lib/supabase';
 import translate from '../lib/translator';
+import MobileLayout from '../components/MobileLayout';
 
 interface BroadcastStep {
   id: number;
@@ -139,7 +140,8 @@ export default function ManagerBroadcastDark() {
   const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
   return (
-    <div className="min-h-screen bg-background-dark text-white font-display max-w-md mx-auto">
+    <MobileLayout>
+    <div className="min-h-screen bg-background-dark text-white font-display">
       {/* Header */}
       <header className="sticky top-0 z-20 bg-background-dark/95 backdrop-blur-md border-b border-white/5 p-4">
         <div className="flex items-center gap-3">
@@ -366,5 +368,6 @@ export default function ManagerBroadcastDark() {
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
       `}</style>
     </div>
+    </MobileLayout>
   );
 }

@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useUser } from "../context/UserContext";
+import MobileLayout from "../components/MobileLayout";
 
 const languages = [
   { label: 'Korean', native: '한국어', countryCode: 'kr', id: 'ko' },
@@ -38,7 +39,8 @@ export default function LanguageSelection() {
   };
 
   return (
-    <div className="bg-[#111418] font-display antialiased overflow-hidden h-screen w-full flex flex-col relative text-white">
+    <MobileLayout>
+    <div className="font-display antialiased overflow-hidden h-screen w-full flex flex-col relative text-white">
         {/* Abstract background elements */}
         <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
           <div className="absolute -top-[10%] -left-[10%] w-[40%] h-[40%] rounded-full bg-primary/10 blur-[120px]"></div>
@@ -127,5 +129,6 @@ export default function LanguageSelection() {
             </div>
         </main>
     </div>
+    </MobileLayout>
   );
 }

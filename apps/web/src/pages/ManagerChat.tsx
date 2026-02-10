@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import translate, { safetyMacros, type TranslationResult } from '../lib/translator';
+import MobileLayout from '../components/MobileLayout';
 
 interface Message {
   id: number;
@@ -137,7 +138,7 @@ export default function ManagerChat() {
   };
 
   return (
-    <div className="bg-background-dark font-display h-screen flex flex-col overflow-hidden text-white max-w-md mx-auto">
+    <MobileLayout>
       {/* Header */}
       <header className="flex items-center justify-between px-4 py-3 bg-background-dark border-b border-[#393028] shrink-0 z-10">
         <div className="flex items-center gap-3">
@@ -337,6 +338,6 @@ export default function ManagerChat() {
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
       `}</style>
-    </div>
+    </MobileLayout>
   );
 }

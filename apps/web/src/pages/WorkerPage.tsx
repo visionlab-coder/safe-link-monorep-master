@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import MobileLayout from '../components/MobileLayout';
 
 export default function WorkerPage() {
   const btnStyle: React.CSSProperties = {
@@ -13,6 +14,7 @@ export default function WorkerPage() {
   };
 
   return (
+    <MobileLayout>
     <main style={{ padding: 24, paddingBottom: 100 }}>
       <h1 style={{ margin: 0, fontSize: '24px', fontWeight: 'bold' }}>근로자 화면</h1>
       <p style={{ color: "#666", marginTop: '8px', marginBottom: '24px' }}>
@@ -25,5 +27,6 @@ export default function WorkerPage() {
         <Link to="/design-hub" style={btnStyle}>용어사전</Link>
       </div>
     </main>
+    </MobileLayout>
   );
 }

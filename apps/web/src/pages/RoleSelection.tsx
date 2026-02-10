@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useUser } from "../context/UserContext";
+import MobileLayout from "../components/MobileLayout";
 
 export default function RoleSelection() {
   const navigate = useNavigate();
@@ -16,7 +17,7 @@ export default function RoleSelection() {
     } else {
        // @ts-ignore
        setLanguage(nationality);
-       navigate('/worker');
+       navigate('/worker-feed');
     }
   };
 
@@ -25,12 +26,12 @@ export default function RoleSelection() {
   };
 
   return (
-    <div className="bg-background-light dark:bg-background-dark text-slate-900 dark:text-white font-display antialiased selection:bg-primary selection:text-white dark min-h-screen">
-        <div className="relative flex min-h-screen w-full flex-col overflow-hidden max-w-md mx-auto border-x border-white/5 shadow-2xl bg-background-dark">
+    <MobileLayout>
+        <div className="relative flex h-full min-h-screen w-full flex-col overflow-hidden">
             {/* Header / Nav */}
             <header className="flex items-center justify-between p-4 pb-2 z-10">
                 <div 
-                    onClick={() => navigate('/design-hub')}
+                    onClick={() => navigate('/auth')}
                     className="flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-white/5 transition-colors cursor-pointer text-white"
                 >
                     <span className="material-symbols-outlined text-[24px]">arrow_back</span>
@@ -161,6 +162,6 @@ export default function RoleSelection() {
             {/* Bottom Tab Placeholder */}
             <div className="h-6 w-full bg-[#111418]"></div>
         </div>
-    </div>
+    </MobileLayout>
   );
 }

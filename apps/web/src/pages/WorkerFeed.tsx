@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getTBMNotices, subscribeToEmergencyAlerts, type TBMNotice, type EmergencyAlert } from '../lib/supabase';
 import { useUser } from '../context/UserContext';
+import MobileLayout from '../components/MobileLayout';
 
 export default function WorkerFeed() {
   const navigate = useNavigate();
@@ -69,16 +70,16 @@ export default function WorkerFeed() {
   const getHazardStyle = (level: string) => {
     switch (level) {
       case 'critical':
-        return { bg: 'bg-red-600', text: '중대 위험', icon: 'warning' };
+        return { bg: 'bg-red-600', text: t('hazardCritical'), icon: 'warning' };
       case 'warning':
-        return { bg: 'bg-yellow-500 text-black', text: '주의', icon: 'info' };
+        return { bg: 'bg-yellow-500 text-black', text: t('hazardWarning'), icon: 'info' };
       default:
-        return { bg: 'bg-blue-500', text: '정보', icon: 'info' };
+        return { bg: 'bg-blue-500', text: t('hazardInfo'), icon: 'info' };
     }
   };
 
   return (
-    <div className="relative flex h-full min-h-screen w-full flex-col overflow-hidden max-w-md mx-auto shadow-2xl bg-background-dark">
+    <MobileLayout>
       
       {/* Audio Broadcast Alert - Floating */}
       {showAudioAlert && (
@@ -139,7 +140,7 @@ export default function WorkerFeed() {
               </div>
               <div className="flex flex-col">
                 <span className="text-xs text-stone-400 font-bold tracking-wider uppercase">{t('workerLabel')}</span>
-                <span className="text-sm font-bold leading-none text-white">김민수</span>
+                <span className="text-sm font-bold leading-none text-white">{language === 'ko' ? '김민수' : 'Kim Minsu'}</span>
               </div>
             </div>
             <button 
@@ -147,13 +148,13 @@ export default function WorkerFeed() {
               className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-dark border border-stone-600 active:bg-stone-700 transition-colors group cursor-pointer hover:border-primary"
             >
               <span className="material-symbols-outlined text-[18px] text-primary group-hover:text-white transition-colors">translate</span>
-              <p className="text-white text-xs font-bold tracking-wide">{language === 'ko' ? 'KO / VN' : 'VN / KO'}</p>
+              <p className="text-white text-xs font-bold tracking-wide">{language.toUpperCase()}</p>
             </button>
           </div>
           <div className="flex items-end justify-between mt-2">
             <div>
               <p className="text-primary text-xs font-bold tracking-widest uppercase mb-0.5">
-                {new Date().toLocaleDateString(language === 'ko' ? 'ko-KR' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+                {new Date().toLocaleDateString(language === 'ko' ? 'ko-KR' : language === 'vn' ? 'vi-VN' : language === 'cn' ? 'zh-CN' : language === 'th' ? 'th-TH' : language === 'ru' ? 'ru-RU' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
               </p>
               <h1 className="text-3xl font-bold leading-none tracking-tight text-white">{t('morningShift')}</h1>
             </div>
@@ -211,7 +212,7 @@ export default function WorkerFeed() {
                     <div className="flex items-start justify-between">
                       <div>
                         <p className="text-primary text-2xl font-bold leading-none tracking-tight uppercase mb-1">{notice.title}</p>
-                        <p className="text-stone-500 text-[10px] font-bold uppercase tracking-widest">안전 규정 #{notice.id}</p>
+                        <p className="text-stone-500 text-[10px] font-bold uppercase tracking-widest">{t('safetyReg')} #{notice.id}</p>
                       </div>
                       <span className="material-symbols-outlined text-stone-500 text-3xl">{notice.icon}</span>
                     </div>
@@ -227,7 +228,7 @@ export default function WorkerFeed() {
                       <div className="flex items-center justify-between border-b border-stone-700/50 pb-2">
                         <div className="flex items-center gap-2">
                           <span className="text-[10px] text-stone-400 font-bold uppercase tracking-wider flex items-center gap-1">
-                            <span className="material-symbols-outlined text-[14px]">translate</span> {language === 'vn' ? 'Tiếng Việt' : 'Hàn Quốc'}
+                            <span className="material-symbols-outlined text-[14px]">translate</span> {language.toUpperCase()}
                           </span>
                         </div>
                       </div>
@@ -305,6 +306,6 @@ export default function WorkerFeed() {
           </div>
         </div>
       </div>
-    </div>
+    </MobileLayout>
   );
 }

@@ -1,6 +1,9 @@
 import { useState, useRef, useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useUser } from '../context/UserContext';
+import translate from '../lib/translator';
+import MobileLayout from '../components/MobileLayout';
 
 type Message = {
   id: number;
@@ -19,6 +22,9 @@ type Message = {
 
 export default function RealTimeChat() {
   const navigate = useNavigate();
+  const { t, user, role } = useUser();
+  const userName = user?.user_metadata?.full_name || (role === 'manager' ? t('manager') : t('worker'));
+
   // Initial Mock Data
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -35,8 +41,8 @@ export default function RealTimeChat() {
     },
     {
         id: 2,
-        sender: "Me",
-        role: "Manager",
+        sender: userName,
+        role: role === 'manager' ? "Manager" : "Worker",
         userType: "me",
         time: "10:25 AM",
         text: "알겠습니다. 지금 바로 착용하겠습니다.", // Standardized
@@ -47,9 +53,48 @@ export default function RealTimeChat() {
     }
   ]);
 
+  // Update messages with real user name when loaded
+  useEffect(() => {
+    if (userName && messages.some(m => m.userType === 'me' && m.sender !== userName)) {
+        setMessages(prev => prev.map(msg => 
+            msg.userType === 'me' ? { ...msg, sender: userName, role: role === 'manager' ? "Manager" : "Worker" } : msg
+        ));
+    }
+  }, [userName, role]);
+
   const [isListening, setIsListening] = useState(false);
   const [processingStep, setProcessingStep] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const recognitionRef = useRef<any>(null);
+
+  // Initialize Speech Recognition
+  useEffect(() => {
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+      const SpeechRecognition = (window as any).webkitSpeechRecognition || (window as any).SpeechRecognition;
+      const recognition = new SpeechRecognition();
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.lang = 'ko-KR'; // Default to Korean
+
+      recognition.onstart = () => {
+        setIsListening(true);
+        setProcessingStep(t('listening'));
+      };
+
+      recognition.onend = () => {
+        setIsListening(false);
+      };
+
+      recognition.onresult = (event: any) => {
+        const transcript = event.results[0][0].transcript;
+        handleVoiceInput(transcript);
+      };
+
+      recognitionRef.current = recognition;
+    } else {
+      console.warn("Speech Recognition not supported in this browser.");
+    }
+  }, [t]);
 
   // Auto-scroll to bottom
   useEffect(() => {
@@ -58,50 +103,81 @@ export default function RealTimeChat() {
     }
   }, [messages, processingStep]);
 
+  const startListening = () => {
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.start();
+      } catch (e) {
+        console.error("Speech recognition error:", e);
+      }
+    } else {
+      // Fallback for simulation if not supported
+      handleSimulatedVoiceInput();
+    }
+  };
+
+  const stopListening = () => {
+    if (recognitionRef.current) {
+      recognitionRef.current.stop();
+    }
+    setIsListening(false);
+  };
+
+  const speakText = (text: string, lang: string) => {
+    if ('speechSynthesis' in window) {
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = lang === 'vn' ? 'vi-VN' : 'ko-KR';
+      utterance.rate = 0.9;
+      window.speechSynthesis.speak(utterance);
+    }
+  };
+
+  const handleVoiceInput = (rawInput: string) => {
+    // Pipeline: Input -> Jargon Check -> Standard -> Translate -> TTS
+    
+    // Step 1: Jargon Check (simulated delay for UX)
+    setProcessingStep("Analyzing construction terms...");
+    
+    setTimeout(() => {
+        // Use our translation engine
+        // Assuming translation from Korean (Manager) to Vietnamese (Worker)
+        const result = translate(rawInput, 'ko', 'vi');
+
+        setProcessingStep(null);
+        
+        const newMessage: Message = {
+            id: Date.now(),
+            sender: userName,
+            role: role === 'manager' ? "Manager" : "Worker",
+            userType: "me",
+            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            originalInput: rawInput,
+            text: result.jargonFlow ? result.jargonFlow.to : rawInput,
+            translation: result.translated,
+            backTranslation: result.jargonFlow ? `Converted: ${result.jargonFlow.from} -> ${result.jargonFlow.to}` : undefined,
+            status: 'sent',
+            avatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuAF1AH5r_BL142EDS7Y4ObxovrH52wRvIrGCVica1u_5K23X7uPnKDgefNtLwKjDWwsn-ePsQI3G9MiLbxy0Pjfj30HKwlBTm2HdMkUtGlQK5cZAw7lvq2Z-j04WiF1pnz6wSeiwyN5pG4hqjFlkmlxlOogRjgcErIP1fsAz7CRQe5-0tvujeVYx-NsdiBCsf1lVCIneEGL5fUO97sKztGFBM8hZjOfskBbs0E8Nfc1I9Ev3Z6u76Xu1naf035OkdBpn5x2GZJUI3M"
+        };
+        
+        setMessages(prev => [...prev, newMessage]);
+
+        // TTS
+        speakText(result.translated, 'vn');
+
+    }, 600);
+  };
+
   const handleSimulatedVoiceInput = () => {
     setIsListening(true);
-    // Simulate speaking duration
     setTimeout(() => {
         setIsListening(false);
-        runTranslationPipeline();
+        // Simulation fallback
+        handleVoiceInput("야! 저기 비계 쪽 위험하니까 단디 보고, 김씨한테 빨리 내려오라 그래!");
     }, 1500);
   };
 
-  const runTranslationPipeline = () => {
-    // Scenario: Manager says something complex in slang
-    const rawInput = "야! 저기 비계 쪽 위험하니까 단디 보고, 김씨한테 빨리 내려오라 그래!";
-    
-    // Step 1: Standardization
-    setProcessingStep("Standardizing: '비계(Scaffolding)', '단디(Carefully)'...");
-    setTimeout(() => {
-        // Step 2: Translation
-        setProcessingStep("Translating to VIETNAMESE...");
-        setTimeout(() => {
-            // Step 3: Localization
-            setProcessingStep("Localizing tone for 'Worker' role...");
-            setTimeout(() => {
-                // Step 4: Finalize
-                setProcessingStep(null);
-                const newMessage: Message = {
-                    id: Date.now(),
-                    sender: "Me",
-                    role: "Manager",
-                    userType: "me",
-                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                    originalInput: rawInput,
-                    text: "저기 비계 쪽이 위험하니 주의하고, 김씨에게 빨리 내려오라고 하세요.", // Standardized Result
-                    translation: "Này! Khu vực giàn giáo kia nguy hiểm lắm, nhìn cho kỹ vào, bảo ông Kim xuống ngay đi!", // Localized Target
-                    backTranslation: "비계 구역 위험함. 주의 요망. 김씨 즉시 하강 지시.", // Safety Check Result
-                    status: 'sent',
-                    avatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuAF1AH5r_BL142EDS7Y4ObxovrH52wRvIrGCVica1u_5K23X7uPnKDgefNtLwKjDWwsn-ePsQI3G9MiLbxy0Pjfj30HKwlBTm2HdMkUtGlQK5cZAw7lvq2Z-j04WiF1pnz6wSeiwyN5pG4hqjFlkmlxlOogRjgcErIP1fsAz7CRQe5-0tvujeVYx-NsdiBCsf1lVCIneEGL5fUO97sKztGFBM8hZjOfskBbs0E8Nfc1I9Ev3Z6u76Xu1naf035OkdBpn5x2GZJUI3M"
-                };
-                setMessages(prev => [...prev, newMessage]);
-            }, 800);
-        }, 800);
-    }, 1000);
-  };
-
   return (
+    <MobileLayout>
     <div className="bg-background-light dark:bg-background-dark min-h-screen flex flex-col font-display selection:bg-primary selection:text-white overflow-hidden text-gray-900 dark:text-gray-100 dark">
       {/* Header */}
       <header className="flex items-center justify-between px-4 py-3 bg-background-light/95 dark:bg-[#121212]/95 backdrop-blur-md border-b border-black/5 dark:border-white/5 sticky top-0 z-50">
@@ -114,11 +190,11 @@ export default function RealTimeChat() {
           </button>
           <div className="flex flex-col">
             <div className="flex items-center gap-2">
-              <h1 className="text-gray-900 dark:text-white text-lg font-bold leading-tight tracking-tight">Foreman Michael</h1>
+              <h1 className="text-gray-900 dark:text-white text-lg font-bold leading-tight tracking-tight">{t('chatWith')}</h1>
               <div className="size-2 rounded-full bg-green-500 animate-pulse box-content border-2 border-[#121212]"></div>
             </div>
             <div className="flex items-center gap-1 mt-0.5 opacity-80">
-              <span className="text-[10px] font-bold text-primary tracking-widest uppercase">SafeLink Chat</span>
+              <span className="text-[10px] font-bold text-primary tracking-widest uppercase">{t('safeLinkChat')}</span>
             </div>
           </div>
         </div>
@@ -130,7 +206,7 @@ export default function RealTimeChat() {
       {/* Main Chat Area */}
       <main ref={scrollRef} className="flex-1 overflow-y-auto p-4 flex flex-col gap-6 pb-40 bg-pattern-carbon">
         <div className="flex justify-center mt-2">
-          <span className="text-[10px] font-bold tracking-widest text-gray-400 dark:text-gray-600 uppercase bg-black/5 dark:bg-white/5 px-3 py-1 rounded-full border border-black/5 dark:border-white/5">Today</span>
+          <span className="text-[10px] font-bold tracking-widest text-gray-400 dark:text-gray-600 uppercase bg-black/5 dark:bg-white/5 px-3 py-1 rounded-full border border-black/5 dark:border-white/5">{t('today')}</span>
         </div>
 
         {messages.map((msg) => (
@@ -236,10 +312,11 @@ export default function RealTimeChat() {
                 )}
                 
                 <button 
-                    onMouseDown={handleSimulatedVoiceInput}
-                    onMouseUp={() => setIsListening(false)}
-                    onTouchStart={handleSimulatedVoiceInput}
-                    onTouchEnd={() => setIsListening(false)}
+                    onMouseDown={startListening}
+                    onMouseUp={stopListening}
+                    onMouseLeave={stopListening}
+                    onTouchStart={startListening}
+                    onTouchEnd={stopListening}
                     className={`group relative w-full h-16 rounded-xl bg-surface-lighter overflow-hidden flex items-center justify-center shadow-lg active:shadow-inner transition-all duration-200 touch-manipulation border border-white/5 ${isListening ? 'ring-2 ring-primary bg-primary/10 shadow-[0_0_20px_rgba(255,87,36,0.2)]' : 'hover:bg-white/5'}`}
                 >
                     <div className="relative flex items-center gap-3 z-10">
@@ -247,7 +324,7 @@ export default function RealTimeChat() {
                              <span className="material-symbols-outlined text-black !text-[24px]">mic</span>
                         </div>
                         <span className={`text-white font-bold tracking-widest uppercase text-sm transition-colors ${isListening ? 'text-primary' : ''}`}>
-                            {isListening ? 'Listening...' : 'Hold to Speak (Slang OK)'}
+                            {isListening ? t('listening') : t('holdToSpeak')}
                         </span>
                     </div>
                 </button>
@@ -260,5 +337,6 @@ export default function RealTimeChat() {
         </div>
       </footer>
     </div>
+    </MobileLayout>
   );
 }

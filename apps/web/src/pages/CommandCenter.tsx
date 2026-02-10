@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUser } from '../context/UserContext';
 import { getWorkers, createEmergencyAlert, getTBMNotices, type Worker, type TBMNotice } from '../lib/supabase';
+import MobileLayout from '../components/MobileLayout';
 
 interface ActivityLog {
   id: number;
@@ -101,7 +102,7 @@ export default function CommandCenter() {
   };
 
   return (
-    <div className="relative flex h-screen w-full flex-col overflow-hidden max-w-md mx-auto shadow-2xl bg-background-dark font-display">
+    <MobileLayout>
       
       {/* Header */}
       <header className="flex items-center justify-between px-5 py-4 bg-surface-dark border-b border-white/5 sticky top-0 z-50 backdrop-blur-md">
@@ -312,9 +313,12 @@ export default function CommandCenter() {
             <span className="material-symbols-outlined text-2xl">dashboard</span>
             <span className="text-[10px] font-bold uppercase tracking-wide">{t('dashboard')}</span>
           </button>
-          <button className="flex flex-col items-center gap-1.5 text-stone-500 hover:text-white transition-colors">
-            <span className="material-symbols-outlined text-2xl">map</span>
-            <span className="text-[10px] font-bold uppercase tracking-wide">{t('map')}</span>
+          <button 
+            onClick={() => navigate('/worker-feed')}
+            className="flex flex-col items-center gap-1.5 text-stone-500 hover:text-white transition-colors"
+          >
+            <span className="material-symbols-outlined text-2xl">groups</span>
+            <span className="text-[10px] font-bold uppercase tracking-wide">{t('workers')}</span>
           </button>
           <button 
             onClick={() => navigate('/manager-broadcast')}
@@ -334,10 +338,10 @@ export default function CommandCenter() {
           </button>
           <button className="flex flex-col items-center gap-1.5 text-primary">
             <span className="material-symbols-outlined text-2xl">shield</span>
-            <span className="text-[10px] font-bold uppercase tracking-wide">{t('integratedCommand')}</span>
+            <span className="text-[10px] font-bold uppercase tracking-wide">관제</span>
           </button>
         </div>
       </nav>
-    </div>
+    </MobileLayout>
   );
 }

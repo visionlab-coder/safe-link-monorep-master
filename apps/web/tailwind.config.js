@@ -15,8 +15,8 @@ export default {
         "surface-dark": "#26201d",
       },
       fontFamily: {
-        "display": ["Space Grotesk", "sans-serif"],
-        "body": ["Noto Sans", "sans-serif"],
+        "display": ["GmarketSans", "Space Grotesk", "Pretendard", "Noto Sans SC", "Noto Sans Thai", "sans-serif"],
+        "body": ["Pretendard", "Noto Sans", "Noto Sans SC", "Noto Sans Thai", "sans-serif"],
       },
       borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
       animation: {

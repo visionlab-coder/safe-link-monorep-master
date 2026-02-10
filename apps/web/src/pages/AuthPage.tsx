@@ -1,12 +1,19 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useUser } from "../context/UserContext";
+import MobileLayout from "../components/MobileLayout";
+import { supabase } from "../lib/supabase";
 
 export default function AuthPage() {
   const navigate = useNavigate();
-  const { setRole, setLanguage } = useUser();
+  const { setRole, setLanguage, language, t } = useUser();
   const [view, setView] = useState<"roles" | "login" | "signup">("roles");
   const [selectedRole, setSelectedRole] = useState<"manager" | "worker" | null>(null);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleManagerRoleSelect = () => {
     setSelectedRole("manager");
@@ -14,36 +21,100 @@ export default function AuthPage() {
   };
 
   const handleWorkerRoleSelect = () => {
-    // Workers go directly to language selection
-    navigate('/language-selection');
+    setSelectedRole("worker");
+    // Workers can sign up/login directly too
+    setView("login"); 
   };
   
-  const handleGoogleLogin = () => {
-    if (selectedRole === "manager") {
-      setRole('manager');
-      setLanguage('ko');
-      navigate('/dashboard');
-    } else {
-      // Worker login (if they already have account)
-      setRole('worker');
-      navigate('/worker-feed');
+  const handleGoogleLogin = async () => {
+    try {
+        setLoading(true);
+        const { error } = await supabase.auth.signInWithOAuth({
+            provider: 'google',
+            options: {
+                redirectTo: `${window.location.origin}${selectedRole === 'manager' ? '/dashboard' : '/worker-feed'}`
+            }
+        });
+        if (error) throw error;
+        
+        // Context Update
+        if (selectedRole === "manager") {
+            setRole('manager');
+            navigate('/dashboard');
+        } else {
+            setRole('worker');
+            navigate('/worker-feed');
+        }
+
+    } catch (err: any) {
+        setError(err.message);
+    } finally {
+        setLoading(false);
     }
   };
 
-  const handleEmailAction = () => {
-    if (selectedRole === "manager") {
-      setRole('manager');
-      setLanguage('ko');
-      navigate('/dashboard');
-    } else {
-      setRole('worker');
-      navigate('/worker-feed');
+  const handleEmailAction = async () => {
+    setError(null);
+    setLoading(true);
+
+    try {
+        if (view === "signup") {
+            const { error } = await supabase.auth.signUp({
+                email,
+                password,
+                options: {
+                    data: {
+                        full_name: fullName,
+                        role: selectedRole
+                    }
+                }
+            });
+            if (error) throw error;
+            alert(t('authSuccess') || "Account created! Please check your email.");
+            setView("login");
+        } else {
+            const { error } = await supabase.auth.signInWithPassword({
+                email,
+                password
+            });
+            if (error) throw error;
+
+            // Context Update
+            if (selectedRole === "manager") {
+                setRole('manager');
+                navigate('/dashboard');
+            } else {
+                setRole('worker');
+                navigate('/worker-feed');
+            }
+        }
+    } catch (err: any) {
+        setError(err.message || t('authError'));
+    } finally {
+        setLoading(false);
     }
   };
+
+  const languages = [
+    { code: 'ko', label: '한국어' },
+    { code: 'en', label: 'English' },
+    { code: 'vn', label: 'Tiếng Việt' },
+    { code: 'cn', label: '中文' },
+    { code: 'th', label: 'ไทย' },
+    { code: 'uz', label: 'Oʻzbek' },
+    { code: 'ph', label: 'Tagalog' },
+    { code: 'ru', label: 'Русский' },
+    { code: 'mn', label: 'Монгол' },
+    { code: 'id', label: 'Bahasa Indonesia' },
+    { code: 'mm', label: 'Buramese' },
+    { code: 'kh', label: 'Khmer' },
+    { code: 'lk', label: 'Sinhala' },
+    { code: 'bd', label: 'Bengali' },
+  ];
 
   return (
-    <div className="relative flex flex-col items-center justify-center min-h-screen overflow-hidden bg-[#111418] text-white font-display">
-      {/* Background Effects (Matching Landing Page) */}
+    <MobileLayout className="justify-center">
+      {/* Background Effects */}
       <div className="absolute inset-0 z-0 opacity-40" style={{
         backgroundImage: 'radial-gradient(circle at 15% 50%, #f45d2f 0%, transparent 25%), radial-gradient(circle at 85% 30%, #392c28 0%, transparent 25%)'
       }}></div>
@@ -57,21 +128,38 @@ export default function AuthPage() {
 
       <div className="relative z-10 w-full max-w-md mx-auto px-6 py-8 flex flex-col gap-8 flex-1 justify-center">
         
-        {/* Navigation - Improved "Back to Main" */}
-        <button 
-          onClick={() => navigate('/')}
-          className="absolute top-8 left-6 group flex items-center gap-3 py-2 px-4 rounded-full bg-white/5 border border-white/10 hover:bg-white/10 transition-all active:scale-[0.98]"
-        >
-          <span className="material-symbols-outlined text-white/50 group-hover:text-primary transition-colors">arrow_back</span>
-          <span className="text-sm font-bold tracking-widest text-white/70 group-hover:text-white uppercase">Main</span>
-        </button>
+        {/* Top Bar: Back & Language */}
+        <div className="absolute top-6 left-0 right-0 px-6 flex justify-between items-center z-50">
+            <button 
+              onClick={() => navigate('/')}
+              className="group flex items-center gap-2 py-2 px-3 rounded-full bg-white/5 border border-white/10 hover:bg-white/10 transition-all active:scale-[0.98]"
+            >
+              <span className="material-symbols-outlined text-white/50 group-hover:text-primary transition-colors text-lg">arrow_back</span>
+            </button>
+
+            {/* Language Selector */}
+            <div className="relative group">
+                <select 
+                    value={language}
+                    onChange={(e) => setLanguage(e.target.value as any)}
+                    className="appearance-none bg-black/40 border border-white/10 text-white text-xs font-bold py-2 pl-3 pr-8 rounded-full outline-none focus:border-primary/50 cursor-pointer hover:bg-black/60 transition-all uppercase tracking-wider"
+                >
+                    {languages.map(lang => (
+                        <option key={lang.code} value={lang.code} className="bg-surface-dark text-white">
+                            {lang.label}
+                        </option>
+                    ))}
+                </select>
+                <span className="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-white/50 text-sm pointer-events-none">language</span>
+            </div>
+        </div>
 
         {/* Logo Section */}
-        <div className="flex flex-col items-center">
+        <div className="flex flex-col items-center mt-8">
           <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-gray-800 to-black border border-white/10 shadow-[0_10px_40px_-10px_rgba(244,93,47,0.3)] flex items-center justify-center mb-6">
             <span className="material-symbols-outlined text-primary text-4xl">safety_check</span>
           </div>
-          <h1 className="text-2xl font-black tracking-tighter mb-1">SAFE-LINK</h1>
+          <h1 className="text-2xl font-black tracking-tighter mb-1 text-white">SAFE-LINK</h1>
           <p className="text-primary text-[10px] font-black tracking-[0.3em] uppercase opacity-80">Global Safety Protocol</p>
         </div>
 
@@ -80,82 +168,99 @@ export default function AuthPage() {
           <div className="flex flex-col gap-4 animate-in slide-in-from-bottom duration-500">
             <button
               onClick={handleManagerRoleSelect}
-              className="group relative p-8 rounded-3xl bg-white/5 border border-white/5 hover:border-primary/50 transition-all active:scale-[0.98] shadow-2xl backdrop-blur-md flex flex-col items-center text-center gap-4 py-10"
+              className="group relative p-6 rounded-3xl bg-white/5 border border-white/5 hover:border-primary/50 transition-all active:scale-[0.98] shadow-2xl backdrop-blur-md flex flex-col items-center text-center gap-3 py-8"
             >
-              <div className="p-4 rounded-2xl bg-white/5 group-hover:bg-primary/20 transition-colors shadow-inner">
-                <span className="material-symbols-outlined text-4xl group-hover:text-primary transition-colors">admin_panel_settings</span>
+              <div className="p-3 rounded-2xl bg-white/5 group-hover:bg-primary/20 transition-colors shadow-inner">
+                <span className="material-symbols-outlined text-3xl group-hover:text-primary transition-colors text-white">admin_panel_settings</span>
               </div>
               <div>
-                <h3 className="text-xl font-black text-white group-hover:text-primary transition-colors tracking-tight">관리자 로그인</h3>
-                <p className="text-xs text-stone-500 mt-2 font-medium">Safety Manager / Supervisor</p>
+                <h3 className="text-lg font-black text-white group-hover:text-primary transition-colors tracking-tight">{t('roleManager')}</h3>
+                <p className="text-[10px] text-stone-500 mt-1 font-medium tracking-wide uppercase">{t('roleManagerDesc')}</p>
               </div>
             </button>
 
             <button
               onClick={handleWorkerRoleSelect}
-              className="group relative p-8 rounded-3xl bg-white/5 border border-white/5 hover:border-blue-500/50 transition-all active:scale-[0.98] shadow-2xl backdrop-blur-md flex flex-col items-center text-center gap-4 py-10"
+              className="group relative p-6 rounded-3xl bg-white/5 border border-white/5 hover:border-blue-500/50 transition-all active:scale-[0.98] shadow-2xl backdrop-blur-md flex flex-col items-center text-center gap-3 py-8"
             >
-              <div className="p-4 rounded-2xl bg-white/5 group-hover:bg-blue-500/20 transition-colors shadow-inner">
-                <span className="material-symbols-outlined text-4xl group-hover:text-blue-500 transition-colors">engineering</span>
+              <div className="p-3 rounded-2xl bg-white/5 group-hover:bg-blue-500/20 transition-colors shadow-inner">
+                <span className="material-symbols-outlined text-3xl group-hover:text-blue-500 transition-colors text-white">engineering</span>
               </div>
               <div>
-                <h3 className="text-xl font-black text-white group-hover:text-blue-500 transition-colors tracking-tight">근로자 시작하기</h3>
-                <p className="text-xs text-stone-500 mt-2 font-medium">Multilingual TBM / Safety Training</p>
+                <h3 className="text-lg font-black text-white group-hover:text-blue-500 transition-colors tracking-tight">{t('roleWorker')}</h3>
+                <p className="text-[10px] text-stone-500 mt-1 font-medium tracking-wide uppercase">{t('roleWorkerDesc')}</p>
               </div>
             </button>
           </div>
         )}
 
         {(view === "login" || view === "signup") && (
-          <div className="bg-white/5 border border-white/5 backdrop-blur-xl rounded-3xl p-8 animate-in zoom-in duration-300 shadow-2xl flex flex-col gap-6">
+          <div className="bg-white/5 border border-white/5 backdrop-blur-xl rounded-3xl p-6 animate-in zoom-in duration-300 shadow-2xl flex flex-col gap-5">
             <div className="flex items-center justify-between">
               <button 
                 onClick={() => setView("roles")} 
-                className="text-stone-400 hover:text-white flex items-center gap-1 text-sm transition-colors font-bold uppercase tracking-widest"
+                className="text-stone-400 hover:text-white flex items-center gap-1 text-xs transition-colors font-bold uppercase tracking-widest"
               >
-                <span className="material-symbols-outlined text-lg">arrow_back</span> 
-                Back
+                <span className="material-symbols-outlined text-base">arrow_back</span> 
+                {t('backToMain') || 'Back'}
               </button>
-              <h2 className="font-black tracking-tight text-white uppercase text-sm">{view === "login" ? "Login" : "Sign Up"}</h2>
+              <h2 className="font-black tracking-tight text-white uppercase text-sm">
+                {view === "login" ? t('loginTitle') : t('signupTitle')}
+              </h2>
               <div className="w-12"></div>
             </div>
             
-            <div className="flex flex-col gap-4">
+            {error && (
+                <div className="bg-red-500/10 border border-red-500/20 text-red-500 text-xs p-3 rounded-lg text-center font-bold">
+                    {error}
+                </div>
+            )}
+
+            <div className="flex flex-col gap-3">
               <input 
                 type="email" 
-                placeholder="Email Address" 
-                className="w-full h-14 bg-white/5 border border-white/10 rounded-xl px-4 text-white placeholder:text-stone-600 focus:border-primary outline-none transition-all font-medium"
+                placeholder={t('emailLabel') || "Email"}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full h-12 bg-black/20 border border-white/10 rounded-xl px-4 text-white placeholder:text-stone-600 focus:border-primary outline-none transition-all font-medium text-sm"
               />
               <input 
                 type="password" 
-                placeholder="Password" 
-                className="w-full h-14 bg-white/5 border border-white/10 rounded-xl px-4 text-white placeholder:text-stone-600 focus:border-primary outline-none transition-all font-medium"
+                placeholder={t('passwordLabel') || "Password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full h-12 bg-black/20 border border-white/10 rounded-xl px-4 text-white placeholder:text-stone-600 focus:border-primary outline-none transition-all font-medium text-sm"
               />
               {view === "signup" && (
                 <input 
                   type="text" 
-                  placeholder="Full Name" 
-                  className="w-full h-14 bg-white/5 border border-white/10 rounded-xl px-4 text-white placeholder:text-stone-600 focus:border-primary outline-none transition-all font-medium animate-in fade-in"
+                  placeholder={t('fullNameLabel') || "Full Name"}
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  className="w-full h-12 bg-black/20 border border-white/10 rounded-xl px-4 text-white placeholder:text-stone-600 focus:border-primary outline-none transition-all font-medium animate-in fade-in text-sm"
                 />
               )}
             </div>
 
             <button
               onClick={handleEmailAction}
-              className="w-full h-14 bg-primary text-white font-black rounded-xl shadow-lg shadow-primary/20 hover:bg-orange-600 hover:shadow-primary/40 transition-all active:scale-[0.98] uppercase tracking-widest mt-2"
+              disabled={loading}
+              className="w-full h-12 bg-primary text-white font-black rounded-xl shadow-lg shadow-primary/20 hover:bg-orange-600 hover:shadow-primary/40 transition-all active:scale-[0.98] uppercase tracking-widest mt-1 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
-              {view === "login" ? "Sign In" : "Create Account"}
+              {loading && <span className="material-symbols-outlined animate-spin text-sm">sync</span>}
+              {view === "login" ? (t('signIn') || "Sign In") : (t('createAccount') || "Create Account")}
             </button>
 
-            <div className="flex items-center gap-4 my-2">
+            <div className="flex items-center gap-4 my-1">
               <div className="h-px flex-1 bg-white/5"></div>
-              <span className="text-[10px] text-stone-600 font-bold uppercase tracking-widest">Or continue with</span>
+              <span className="text-[9px] text-stone-600 font-bold uppercase tracking-widest">{t('orContinue') || "Or continue with"}</span>
               <div className="h-px flex-1 bg-white/5"></div>
             </div>
 
             <button
               onClick={handleGoogleLogin}
-              className="w-full bg-white/5 text-white font-bold h-14 rounded-xl flex items-center justify-center gap-3 hover:bg-white/10 transition-all border border-white/10 active:scale-[0.98]"
+              disabled={loading}
+              className="w-full bg-white/5 text-white font-bold h-12 rounded-xl flex items-center justify-center gap-3 hover:bg-white/10 transition-all border border-white/10 active:scale-[0.98] disabled:opacity-50"
             >
               <svg className="w-5 h-5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                 <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
@@ -166,35 +271,22 @@ export default function AuthPage() {
               Google
             </button>
 
-            <div className="text-center mt-2">
+            <div className="text-center mt-1">
               <button 
                 onClick={() => setView(view === "login" ? "signup" : "login")}
-                className="text-xs text-stone-500 hover:text-primary transition-colors font-bold underline underline-offset-4"
+                className="text-[10px] text-stone-500 hover:text-primary transition-colors font-bold underline underline-offset-4 uppercase tracking-wide"
               >
-                {view === "login" ? "아이디가 없으신가요? 회원가입" : "이미 계정이 있으신가요? 로그인"}
+                {view === "login" ? (t('noAccount') || "No account? Sign up") : (t('haveAccount') || "Have account? Login")}
               </button>
             </div>
           </div>
         )}
-
-        {/* Info Text (Standardized) */}
-        {view === "roles" && (
-          <div className="mt-4 p-6 rounded-3xl bg-white/5 border border-white/5 backdrop-blur-md shadow-inner">
-            <p className="text-[13px] text-stone-400 text-center leading-relaxed font-medium">
-              <span className="text-primary font-black">Safe-Link</span>는 현장의 모든 소통을 연결합니다.<br/>
-              실시간 통역부터 비상 상황 전파까지,<br/>
-              가장 안전한 현장을 경험하세요.
-            </p>
-          </div>
-        )}
-
       </div>
 
       {/* Footer Branding */}
-      <div className="absolute bottom-8 text-center w-full pointer-events-none opacity-20">
-        <p className="text-[9px] font-black uppercase tracking-[0.4em]">Integrated Protocol Systems • Secure Logic</p>
+      <div className="absolute bottom-6 text-center w-full pointer-events-none opacity-20">
+        <p className="text-[9px] font-black uppercase tracking-[0.4em] text-white">Integrated Protocol Systems • Secure Logic</p>
       </div>
-
-    </div>
+    </MobileLayout>
   );
 }

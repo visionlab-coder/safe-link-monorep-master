@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { useUser } from '../context/UserContext';
+import MobileLayout from '../components/MobileLayout';
 import { getWorkers, getTBMNotices } from '../lib/supabase';
 import type { Worker, TBMNotice } from '../lib/supabase';
 
@@ -10,6 +11,20 @@ export default function DashboardPage() {
   const [workers, setWorkers] = useState<Worker[]>([]);
   const [notices, setNotices] = useState<TBMNotice[]>([]);
   const [loading, setLoading] = useState(true);
+  const [commandToast, setCommandToast] = useState<string | null>(null);
+
+  const showToast = (message: string) => {
+    setCommandToast(message);
+    setTimeout(() => setCommandToast(null), 2500);
+  };
+
+  const handleQuickCommand = (type: 'hooks' | 'noentry') => {
+    if (type === 'hooks') {
+      showToast('✅ 안전고리 점검 명령이 전송되었습니다');
+    } else {
+      showToast('🚫 장비 접근 금지 명령이 전송되었습니다');
+    }
+  };
 
   const toggleLanguage = () => {
     if (language === 'ko') setLanguage('en');
@@ -48,7 +63,7 @@ export default function DashboardPage() {
 
 
   return (
-    <div className="relative flex h-full min-h-screen w-full flex-col overflow-hidden max-w-md mx-auto shadow-2xl bg-background-dark font-display">
+    <MobileLayout>
       
       {/* Header */}
       <header className="flex items-center justify-between px-5 py-4 bg-surface-dark border-b border-white/5 sticky top-0 z-50 backdrop-blur-md">
@@ -174,7 +189,10 @@ export default function DashboardPage() {
             {/* Safety Row */}
             <div className="grid grid-cols-2 gap-4">
               {/* HOOKS */}
-              <button className="group relative flex flex-col items-center justify-center gap-3 p-6 rounded-xl bg-surface-dark border border-primary/30 hover:bg-primary/10 hover:border-primary active:scale-[0.98] transition-all duration-200">
+              <button 
+                onClick={() => handleQuickCommand('hooks')}
+                className="group relative flex flex-col items-center justify-center gap-3 p-6 rounded-xl bg-surface-dark border border-primary/30 hover:bg-primary/10 hover:border-primary active:scale-[0.98] transition-all duration-200"
+              >
                 <div className="p-3 rounded-full bg-primary/10 group-hover:bg-primary/20 transition-colors text-primary">
                   <span className="material-symbols-outlined text-3xl">link</span>
                 </div>
@@ -185,7 +203,10 @@ export default function DashboardPage() {
               </button>
 
               {/* NO ENTRY */}
-              <button className="group relative flex flex-col items-center justify-center gap-3 p-6 rounded-xl bg-surface-dark border border-primary/30 hover:bg-primary/10 hover:border-primary active:scale-[0.98] transition-all duration-200">
+              <button 
+                onClick={() => handleQuickCommand('noentry')}
+                className="group relative flex flex-col items-center justify-center gap-3 p-6 rounded-xl bg-surface-dark border border-primary/30 hover:bg-primary/10 hover:border-primary active:scale-[0.98] transition-all duration-200"
+              >
                 <div className="p-3 rounded-full bg-primary/10 group-hover:bg-primary/20 transition-colors text-primary">
                   <span className="material-symbols-outlined text-3xl">do_not_disturb_on</span>
                 </div>
@@ -225,6 +246,15 @@ export default function DashboardPage() {
           </div>
         </section>
       </main>
+
+      {/* Command Toast Notification */}
+      {commandToast && (
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-[100] animate-in slide-in-from-top duration-300">
+          <div className="bg-surface-dark border border-primary/30 rounded-xl px-5 py-3 shadow-2xl shadow-primary/10 backdrop-blur-xl">
+            <p className="text-white text-sm font-bold whitespace-nowrap">{commandToast}</p>
+          </div>
+        </div>
+      )}
 
       {/* Bottom Navigation */}
       <nav className="fixed bottom-0 w-full max-w-md mx-auto bg-[#1f1614] border-t border-white/5 pb-6 pt-2 px-6">
@@ -267,6 +297,6 @@ export default function DashboardPage() {
           </button>
         </div>
       </nav>
-    </div>
+    </MobileLayout>
   );
 }

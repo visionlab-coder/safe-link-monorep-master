@@ -261,7 +261,7 @@ function getMockWorkers(): Worker[] {
   return [
     { id: '1', name: '김민수', nationality: 'KR', language: 'ko', role: 'worker', team: '목수팀 A', is_online: true, last_seen: new Date().toISOString(), tbm_signed_today: false },
     { id: '2', name: 'Nguyen Van A', nationality: 'VN', language: 'vi', role: 'worker', team: '철근팀 B', is_online: true, last_seen: new Date().toISOString(), tbm_signed_today: true },
-    { id: '3', name: 'Min-ho Park', nationality: 'KR', language: 'ko', role: 'worker', team: '목수팀 A', is_online: true, last_seen: new Date().toISOString(), tbm_signed_today: false },
+    { id: '3', name: '박현장(관리자)', nationality: 'KR', language: 'ko', role: 'manager', team: '안전관리팀', is_online: true, last_seen: new Date().toISOString(), tbm_signed_today: false },
   ];
 }
 

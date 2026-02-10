@@ -1,10 +1,11 @@
 import { useNavigate } from 'react-router-dom';
+import MobileLayout from '../components/MobileLayout';
 
 export default function Landing() {
   const navigate = useNavigate();
 
   return (
-    <div className="relative flex flex-col items-center justify-center min-h-screen overflow-hidden bg-[#111418] text-white font-display">
+    <MobileLayout className="items-center justify-center">
       {/* Background Effects */}
       <div className="absolute inset-0 z-0 opacity-40" style={{
         backgroundImage: 'radial-gradient(circle at 15% 50%, #f45d2f 0%, transparent 25%), radial-gradient(circle at 85% 30%, #392c28 0%, transparent 25%)'
@@ -55,6 +56,6 @@ export default function Landing() {
           SYSTEM READY • V1.0.2
         </p>
       </div>
-    </div>
+    </MobileLayout>
   );
 }

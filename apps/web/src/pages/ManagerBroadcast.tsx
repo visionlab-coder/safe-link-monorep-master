@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useUser } from "../context/UserContext";
+import MobileLayout from "../components/MobileLayout";
 
 export default function ManagerBroadcast() {
   const navigate = useNavigate();
@@ -14,7 +15,8 @@ export default function ManagerBroadcast() {
   };
 
   return (
-    <div className="relative flex h-full min-h-screen w-full flex-col overflow-hidden max-w-md mx-auto shadow-2xl bg-[#111418] font-display text-white">
+    <MobileLayout>
+    <div className="relative flex h-full min-h-screen w-full flex-col overflow-hidden font-display text-white">
         
         {/* Background Grids */}
         <div className="absolute inset-0 z-0 opacity-[0.03] pointer-events-none" style={{
@@ -140,9 +142,12 @@ export default function ManagerBroadcast() {
                         </span>
                         <p className="text-[10px] font-black uppercase tracking-widest text-stone-500">42 {t('workers')} {t('online')}</p>
                     </div>
-                    <button className="text-[10px] font-black text-primary uppercase tracking-widest underline underline-offset-4 decoration-primary/30">Preview</button>
+                    <button onClick={() => navigate('/manager-broadcast-dark')} className="text-[10px] font-black text-primary uppercase tracking-widest underline underline-offset-4 decoration-primary/30">Preview</button>
                 </div>
-                <button className="group relative flex w-full items-center justify-center gap-4 overflow-hidden rounded-2xl bg-primary py-5 font-black uppercase tracking-[0.2em] text-white shadow-2xl shadow-primary/20 transition-all hover:bg-orange-600 active:scale-[0.98] border border-white/10">
+                <button 
+                  onClick={() => navigate('/manager-broadcast-dark')}
+                  className="group relative flex w-full items-center justify-center gap-4 overflow-hidden rounded-2xl bg-primary py-5 font-black uppercase tracking-[0.2em] text-white shadow-2xl shadow-primary/20 transition-all hover:bg-orange-600 active:scale-[0.98] border border-white/10"
+                >
                     <div className="flex items-center gap-3 z-10">
                         <span className="material-symbols-outlined text-white transition-transform group-hover:scale-110 text-[28px]">podcasts</span>
                         <span className="text-lg">{t('broadcast')} START</span>
@@ -153,5 +158,6 @@ export default function ManagerBroadcast() {
             </div>
         </footer>
     </div>
+    </MobileLayout>
   );
 }
