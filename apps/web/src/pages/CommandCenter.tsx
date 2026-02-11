@@ -85,8 +85,8 @@ export default function CommandCenter() {
         is_active: true
       });
 
-      // Navigate to emergency alert page for critical commands
-      navigate('/emergency-alert');
+      // Navigate to fullscreen landscape billboard
+      navigate(command === 'stop' ? '/emergency-billboard-1' : '/emergency-billboard-2');
     } else {
       // Add to activity log
       setActivityLogs(prev => [{

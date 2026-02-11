@@ -1,6 +1,6 @@
-import { StrictMode, Suspense, lazy, Component, ReactNode } from 'react'
+import { StrictMode, Suspense, lazy, Component, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import './index.css' // CSS 복구가 문제일 수도 있으니 일단 보류
+import './index.css'
 
 // App을 동적으로 불러와서, 로딩 실패 시 에러 보여주기
 const App = lazy(() => import('./App.tsx'));

@@ -6,18 +6,33 @@ import MobileLayout from '../components/MobileLayout';
 
 export default function WorkerFeed() {
   const navigate = useNavigate();
-  const { t, language, setLanguage } = useUser();
+  const { t, language, setLanguage, user } = useUser();
+  const userName = user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email?.split('@')[0] || t('workerLabel');
   const [notices, setNotices] = useState<TBMNotice[]>([]);
   const [loading, setLoading] = useState(true);
   const [showAudioAlert, setShowAudioAlert] = useState(false);
   const [audioMessage, setAudioMessage] = useState('');
   const [isChecked, setIsChecked] = useState(false);
-  const [emergencyAlert, setEmergencyAlert] = useState<EmergencyAlert | null>(null);
+  const [_emergencyAlert, setEmergencyAlert] = useState<EmergencyAlert | null>(null);
 
-  const toggleLanguage = () => {
-    const nextLang = language === 'ko' ? 'vn' : 'ko';
-    setLanguage(nextLang);
-  };
+  const [showLangPicker, setShowLangPicker] = useState(false);
+  const allLanguages = [
+    { code: 'ko', label: '한국어', flag: '🇰🇷' },
+    { code: 'en', label: 'English', flag: '🇺🇸' },
+    { code: 'vn', label: 'Tiếng Việt', flag: '🇻🇳' },
+    { code: 'cn', label: '中文', flag: '🇨🇳' },
+    { code: 'th', label: 'ไทย', flag: '🇹🇭' },
+    { code: 'uz', label: "O'zbek", flag: '🇺🇿' },
+    { code: 'ph', label: 'Tagalog', flag: '🇵🇭' },
+    { code: 'np', label: 'नेपाली', flag: '🇳🇵' },
+    { code: 'ru', label: 'Русский', flag: '🇷🇺' },
+    { code: 'mn', label: 'Монгол', flag: '🇲🇳' },
+    { code: 'id', label: 'Indonesia', flag: '🇮🇩' },
+    { code: 'mm', label: 'Myanmar', flag: '🇲🇲' },
+    { code: 'kh', label: 'Khmer', flag: '🇰🇭' },
+    { code: 'lk', label: 'Sinhala', flag: '🇱🇰' },
+    { code: 'bd', label: 'Bengali', flag: '🇧🇩' },
+  ] as const;
 
   useEffect(() => {
     loadNotices();
@@ -140,16 +155,41 @@ export default function WorkerFeed() {
               </div>
               <div className="flex flex-col">
                 <span className="text-xs text-stone-400 font-bold tracking-wider uppercase">{t('workerLabel')}</span>
-                <span className="text-sm font-bold leading-none text-white">{language === 'ko' ? '김민수' : 'Kim Minsu'}</span>
+                <span className="text-sm font-bold leading-none text-white">{userName}</span>
               </div>
             </div>
-            <button 
-              onClick={toggleLanguage}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-dark border border-stone-600 active:bg-stone-700 transition-colors group cursor-pointer hover:border-primary"
-            >
-              <span className="material-symbols-outlined text-[18px] text-primary group-hover:text-white transition-colors">translate</span>
-              <p className="text-white text-xs font-bold tracking-wide">{language.toUpperCase()}</p>
-            </button>
+            <div className="relative">
+              <button
+                onClick={() => setShowLangPicker(!showLangPicker)}
+                className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-dark border border-stone-600 active:bg-stone-700 transition-colors group cursor-pointer hover:border-primary"
+              >
+                <span className="material-symbols-outlined text-[18px] text-primary group-hover:text-white transition-colors">translate</span>
+                <p className="text-white text-xs font-bold tracking-wide">{language.toUpperCase()}</p>
+                <span className="material-symbols-outlined text-stone-400 text-[14px]">expand_more</span>
+              </button>
+              {showLangPicker && (
+                <>
+                  <div className="fixed inset-0 z-40" onClick={() => setShowLangPicker(false)} />
+                  <div className="absolute right-0 top-full mt-2 z-50 bg-[#1a1a1a] border border-stone-700 rounded-xl shadow-2xl overflow-hidden w-48 max-h-64 overflow-y-auto">
+                    {allLanguages.map((lang) => (
+                      <button
+                        key={lang.code}
+                        onClick={() => { setLanguage(lang.code as any); setShowLangPicker(false); }}
+                        className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors ${
+                          language === lang.code
+                            ? 'bg-primary/20 text-primary font-bold'
+                            : 'text-white hover:bg-white/5'
+                        }`}
+                      >
+                        <span className="text-lg">{lang.flag}</span>
+                        <span>{lang.label}</span>
+                        {language === lang.code && <span className="material-symbols-outlined text-primary text-sm ml-auto">check</span>}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
           </div>
           <div className="flex items-end justify-between mt-2">
             <div>

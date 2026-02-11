@@ -1,82 +1,15 @@
-@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css");
-@import url('https://fonts.googleapis.com/css2?family=Gmarket+Sans:wght@300;500;700&family=Noto+Sans+SC:wght@100..900&family=Noto+Sans+Thai:wght@100..900&family=Noto+Sans:ital,wght@0,100..900;1,100..900&family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
-
-@font-face {
-    font-family: 'GmarketSans';
-    font-weight: 300;
-    font-style: normal;
-    src: url('https://cdn.jsdelivr.net/gh/webfontworld/gmarket/GmarketSansLight.woff') format('woff');
-    font-display: swap;
-}
-@font-face {
-    font-family: 'GmarketSans';
-    font-weight: 500;
-    font-style: normal;
-    src: url('https://cdn.jsdelivr.net/gh/webfontworld/gmarket/GmarketSansMedium.woff') format('woff');
-    font-display: swap;
-}
-@font-face {
-    font-family: 'GmarketSans';
-    font-weight: 700;
-    font-style: normal;
-    src: url('https://cdn.jsdelivr.net/gh/webfontworld/gmarket/GmarketSansBold.woff') format('woff');
-    font-display: swap;
-}
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-  ::-webkit-scrollbar {
-    width: 4px;
+  html {
+    font-family: 'Manrope', 'Space Grotesk', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
-  ::-webkit-scrollbar-track {
-    background: #23140f; 
-  }
-  ::-webkit-scrollbar-thumb {
-    background: #444; 
-    border-radius: 2px;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: #ff5724; 
-  }
+
   body {
-    min-height: 100vh;
-    min-height: 100dvh;
+    @apply m-0;
   }
-}
-
-@layer utilities {
-  .safe-area-bottom {
-    padding-bottom: env(safe-area-inset-bottom);
-  }
-  .text-shadow {
-    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
-  }
-  .neon-highlight {
-    background-color: #ccff00;
-    color: #000;
-    box-shadow: 0 0 10px rgba(204, 255, 0, 0.4);
-  }
-  .hazard-stripes {
-    background: repeating-linear-gradient(
-        45deg,
-        rgba(0, 0, 0, 0.15),
-        rgba(0, 0, 0, 0.15) 20px,
-        transparent 20px,
-        transparent 40px
-    );
-  }
-  .text-hard-shadow {
-    text-shadow: 2px 2px 0px rgba(0,0,0,0.5);
-  }
-}
-
-@keyframes wave {
-  0%, 100% { height: 20%; }
-  50% { height: 100%; }
-}
-.animate-wave {
-  animation: wave 1s ease-in-out infinite;
 }

@@ -20,7 +20,6 @@ import { UserProvider } from './context/UserContext';
 import Landing from './pages/Landing';
 import AuthPage from './pages/AuthPage';
 import DashboardPage from './pages/DashboardPage';
-import WorkerPage from './pages/WorkerPage';
 
 function App() {
   return (
